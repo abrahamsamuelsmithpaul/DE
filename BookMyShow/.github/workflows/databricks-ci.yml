@@ -1,0 +1,41 @@
+﻿name: Databricks CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "BookMyShow/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "BookMyShow/**"
+
+jobs:
+  validate:
+    name: Validate Databricks Bundle
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: BookMyShow
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Build Python wheel
+        run: uv build --wheel
+
+      - name: Validate Databricks Bundle
+        run: databricks bundle validate --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
